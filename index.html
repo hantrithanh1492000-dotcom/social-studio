@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Studio</title>
+<meta name="description" content="Social Studio: đội trợ lý AI (Claude, ChatGPT, Gemini) cho social media và marketing, kèm lịch nội dung, kiểm tra bài và link UTM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#10304f;--line:#24496e;--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-top:22px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:300;margin:0}
+h1 b{font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:18px 0 0;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:500}
+nav a[aria-current]{color:var(--ink);border-color:var(--pink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+main{padding-block:24px 56px}
+section[hidden]{display:none}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:700}
+h3{font-size:17px;margin:0 0 8px}
+p.note{color:var(--mute);margin:0 0 16px;font-size:15px}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button.go{background:var(--pink);border-color:var(--pink);color:#0a2540;font-weight:700}
+button.sm{min-height:36px;padding:4px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:wait}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:#0a2540;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:120px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+/* calendar */
+.cal-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-top h2{margin:0;min-width:10ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px;margin-bottom:16px}
+.stat{border-top:3px solid var(--line);padding-top:8px}
+.stat b{display:block;font-size:34px;font-weight:300;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.stat.hot{border-color:var(--pink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding:4px 0}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:96px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer;color:var(--ink)}
+.day.out{opacity:.35}
+.day.today{border-color:var(--pink)}
+.day .n{font-size:13px;color:var(--mute)}
+.day.today .n{color:var(--pink);font-weight:700}
+.chip{display:block;font-size:13px;line-height:1.3;padding:3px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0a2540;font-weight:500;border:0;width:100%;text-align:left;cursor:pointer}
+.chip.posted{opacity:.55;text-decoration:line-through}
+.more{font-size:12px;color:var(--mute)}
+@media(max-width:640px){.day{min-height:64px;padding:4px}.chip{font-size:0;height:8px;padding:0}.day .n{font-size:12px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar div{height:12px;background:#0a2540;border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:6px}
+.bar .over i{background:var(--pink)!important}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0c2a48}
+.dot{width:10px;height:10px;border-radius:50%}
+.item small{color:var(--mute);display:block}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+/* results */
+.out{display:grid;gap:14px;margin-top:16px}
+.res{background:#0c2a48;border:1px solid var(--line);border-radius:12px;padding:14px}
+.res .hook{color:var(--sky);font-weight:700;margin-bottom:6px}
+.res pre{white-space:pre-wrap;font:inherit;margin:0 0 8px}
+.tags{color:var(--sky);font-size:15px;margin-bottom:10px}
+.meta{font-size:13px;color:var(--mute)}
+.err{color:var(--pink)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;background:#0a2540;border:1px solid var(--line);border-radius:10px;padding:12px}
+.preview{background:#fff;color:#111;border-radius:12px;padding:14px;font-size:15px}
+.preview b{display:block;margin-bottom:6px}
+.preview span{color:#666}
+.formula{border-left:3px solid var(--sky);padding:2px 0 2px 12px;margin-bottom:12px}
+.formula b{display:block}
+.formula span{color:var(--mute);font-size:15px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,calc(100% - 24px))}
+dialog::backdrop{background:#0008}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sky);color:#0a2540;padding:10px 18px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+footer{color:var(--mute);font-size:14px;padding-bottom:28px}
+.pv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.pv h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pv h3 a{font-size:14px;font-weight:400;color:var(--sky)}.ok{color:#7ee0a8}
+/* AI team */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:18px 0}
+.agent{text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;border-top:4px solid var(--line);border-radius:12px;padding:14px;min-height:110px}
+.agent[aria-pressed=true]{background:#163d63;border-color:var(--sky)}
+.agent.done{border-top-color:var(--pink)}
+.agent.run{border-top-color:var(--sky)}
+.av{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--sky);color:#0a2540}
+.agent.done .av{background:var(--pink)}
+.agent b{font-size:16px}
+.agent small{color:var(--mute);font-size:13px;line-height:1.35}
+.agent .st{font-size:13px;color:var(--sky)}
+.agent.done .st{color:var(--pink)}
+.agent.err .st{color:#ffb38a}
+@keyframes pulse{50%{opacity:.4}}
+.agent.run .av{animation:pulse 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.agent.run .av{animation:none}}
+.pl-pick{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.pl-pick label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)}
+.pl-pick input{width:auto;min-height:0;margin:0}
+.panel h3{color:var(--sky);margin-top:18px}
+.panel h3:first-child{margin-top:0}
+.panel ul{padding-left:20px;margin:0 0 8px}
+.panel li{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.kv>div{background:#0c2a48;border:1px solid var(--line);border-radius:10px;padding:12px}
+.kv b{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+a.btn{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+a.btn:hover{border-color:var(--sky)}
+.ext{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Social <b>Studio</b></h1>
+    <p class="sub">Đội AI marketing gồm Claude, ChatGPT và Gemini, cùng lịch nội dung cho mọi kênh social.</p>
+  </div>
+  <div class="row"><button id="btn-set">Cài đặt AI</button><button id="btn-bak">Sao lưu</button><button id="btn-res">Khôi phục</button><input type="file" id="f-res" accept=".json,application/json" style="display:none"><button class="go" id="btn-new">+ Bài đăng mới</button></div>
+</div></header>
+<div class="band"><div class="wrap"><nav id="nav">
+  <a href="#doi-ai">Đội AI</a>
+  <a href="#lich">Lịch nội dung</a>
+  <a href="#viet">AI viết bài</a>
+  <a href="#y-tuong">Ý tưởng</a>
+  <a href="#kiem-tra">Kiểm tra bài</a>
+  <a href="#utm">Link UTM</a>
+</nav></div></div>
+
+<main class="band"><div class="wrap">
+
+<section id="v-doi-ai">
+  <div class="row" style="justify-content:space-between">
+    <div><h2>Đội AI marketing</h2><p class="note" style="margin:0">5 trợ lý làm việc nối tiếp, mỗi trợ lý do một AI bạn chọn đảm nhận. Bật chế độ hội đồng để cả 3 AI cùng làm rồi gộp ý hay nhất.</p><p class="meta err" id="ai-warn" hidden style="margin:6px 0 0"></p></div>
+    <div class="row"><select id="a-proj" aria-label="Chọn dự án" style="width:auto;margin:0"></select><button class="sm" id="a-newproj">Dự án mới</button></div>
+  </div>
+  <div class="team" id="team"></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <form class="card" id="a-form" style="align-self:start">
+      <h3>Brief cho cả đội</h3>
+      <label>Tên dự án<input id="a-name" placeholder="VD: Ra mắt trà đào tháng 1"></label>
+      <label>Thương hiệu &amp; sản phẩm<textarea id="a-brand" style="min-height:90px" placeholder="VD: Mây Tea, chuỗi 3 quán trà sữa ở TP.HCM, giá 35–55k, vừa ra vị trà đào cam sả"></textarea></label>
+      <label>Khách hàng mục tiêu<input id="a-aud" placeholder="VD: Sinh viên và dân văn phòng 18–28 tuổi"></label>
+      <div class="f2">
+        <label>Mục tiêu chính<select id="a-goal"><option>Tăng doanh số</option><option>Nhận diện thương hiệu</option><option>Tăng tương tác / cộng đồng</option><option>Thu lead</option><option>Ra mắt sản phẩm mới</option></select></label>
+        <label>Ngày bắt đầu kế hoạch<input id="a-start" type="date"></label>
+      </div>
+      <span class="meta">Kênh sử dụng</span>
+      <div class="pl-pick" id="a-pl"></div>
+      <label>Ngân sách, giới hạn, ghi chú<input id="a-note" placeholder="VD: 10 triệu/tháng, 1 người quay dựng, không chạy quảng cáo"></label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="a-web" checked style="width:auto;min-height:0;margin:0"> Cho trợ lý Nghiên cứu tìm kiếm web</label>
+      <span class="meta">Phân công AI cho từng trợ lý</span>
+      <div class="f2" id="a-assign" style="margin-top:4px"></div>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="a-council" style="width:auto;min-height:0;margin:0"> Chế độ hội đồng: mỗi bước chạy cả 3 AI rồi gộp (tốn gấp 3 lượt dùng)</label>
+      <div class="row"><button class="go" id="a-run" type="submit">Chạy cả đội</button><button type="button" id="a-stop" hidden>Dừng</button></div>
+      <p class="meta" id="a-status" style="margin:8px 0 0"></p>
+    </form>
+    <div class="card panel" id="a-panel"></div>
+  </div>
+</section>
+
+<section id="v-lich" hidden>
+  <div class="cal-top">
+    <div class="row"><button class="sm" id="m-prev" aria-label="Tháng trước">‹</button><h2 id="m-title"></h2><button class="sm" id="m-next" aria-label="Tháng sau">›</button><button class="sm" id="m-today">Hôm nay</button></div>
+    <div class="row"><select id="f-plat" aria-label="Lọc theo kênh" style="width:auto;margin:0"></select><input id="f-q" placeholder="Tìm bài..." aria-label="Tìm bài" style="width:12em;margin:0"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend" id="legend"></div>
+  <p class="meta" id="store-note" style="margin-top:10px"></p>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card"><h3>Sắp đăng</h3><div class="list" id="upcoming"></div></div>
+    <div class="card"><h3>Phân bổ theo kênh trong tháng</h3><div class="bars" id="mix"></div></div>
+  </div>
+</section>
+
+<section id="v-viet" hidden>
+  <h2>AI viết bài</h2>
+  <p class="note">Mô tả sản phẩm và mục tiêu, AI viết 3 phương án caption kèm hook, hashtag và lời kêu gọi hành động. Chọn “Cả 3 AI” để so sánh văn phong của Claude, ChatGPT và Gemini.</p>
+  <div class="grid2">
+    <form class="card" id="c-form">
+      <label>Thương hiệu / sản phẩm<input id="c-brand" placeholder="VD: Trà sữa Mây, quán mới mở ở Quận 3"></label>
+      <label>Khách hàng mục tiêu<input id="c-aud" placeholder="VD: Sinh viên, nhân viên văn phòng 18–28 tuổi"></label>
+      <label>Nội dung muốn truyền tải<textarea id="c-topic" placeholder="VD: Ra mắt vị trà đào cam sả, mua 1 tặng 1 cuối tuần này"></textarea></label>
+      <div class="f2">
+        <label>Kênh<select id="c-plat"></select></label>
+        <label>Giọng văn<select id="c-tone"><option>Thân thiện, gần gũi</option><option>Hài hước, bắt trend</option><option>Chuyên nghiệp</option><option>Cảm xúc, kể chuyện</option><option>Sang trọng</option><option>Ngắn gọn, đanh thép</option></select></label>
+        <label>Mục tiêu<select id="c-goal"><option>Tăng tương tác</option><option>Bán hàng / chuyển đổi</option><option>Nhận diện thương hiệu</option><option>Thu lead / đăng ký</option><option>Kéo traffic về web</option></select></label>
+        <label>Công thức<select id="c-fw"><option>Để AI chọn</option><option>AIDA</option><option>PAS</option><option>Kể chuyện (Storytelling)</option><option>Trước – Sau – Cầu nối</option><option>Listicle (danh sách)</option></select></label>
+      </div>
+      <label>AI viết bài<select id="c-ai"><option value="">AI mặc định</option><option value="claude">Claude</option><option value="openai">ChatGPT</option><option value="gemini">Gemini</option><option value="all">Cả 3 AI (so sánh)</option></select></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c-emoji" checked style="width:auto;min-height:0;margin:0"> Dùng emoji</label>
+      <div class="row"><button class="go" id="c-run" type="submit">Viết phương án</button><span class="meta" id="c-status"></span></div>
+    </form>
+    <div>
+      <div id="c-out" class="out" style="margin-top:0"><div class="empty">Kết quả sẽ hiện ở đây. Mỗi phương án có nút sao chép và thêm thẳng vào lịch.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-y-tuong" hidden>
+  <h2>Ý tưởng nội dung</h2>
+  <p class="note">Tạo danh sách ý tưởng theo trụ cột nội dung, hoặc tra nhanh các công thức hook đã được kiểm chứng.</p>
+  <div class="grid2">
+    <div>
+      <form class="card" id="i-form">
+        <label>Ngành / thương hiệu<input id="i-niche" placeholder="VD: Spa chăm sóc da, thời trang công sở nữ"></label>
+        <div class="f2">
+          <label>Số ý tưởng<select id="i-n"><option>6</option><option selected>10</option><option>15</option></select></label>
+          <label>Dịp / chủ đề tháng<input id="i-season" placeholder="VD: Tết, 8/3, Black Friday"></label>
+        </div>
+        <div class="row"><button class="go" id="i-run" type="submit">Gợi ý ý tưởng</button><span class="meta" id="i-status"></span></div>
+      </form>
+      <div class="out" id="i-out"></div>
+    </div>
+    <div class="card">
+      <h3>Công thức hook &amp; cấu trúc bài</h3>
+      <div id="formulas"></div>
+      <h3 style="margin-top:20px">Tỷ lệ nội dung gợi ý</h3>
+      <div class="bars" id="pillars"></div>
+      <p class="meta" style="margin-top:8px">Một tỷ lệ tham khảo phổ biến; điều chỉnh theo số liệu thực của bạn.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-kiem-tra" hidden>
+  <h2>Kiểm tra bài trước khi đăng</h2>
+  <p class="note">Dán nội dung để xem độ dài so với giới hạn của từng kênh và đoạn hiện trước khi bị “Xem thêm”.</p>
+  <div class="grid2">
+    <div class="card">
+      <label>Nội dung bài<textarea id="k-text" style="min-height:240px" placeholder="Dán caption vào đây...">Cuối tuần này có gì vui? 🍑
+Trà đào cam sả vừa lên kệ, thơm mát cả buổi chiều. Mua 1 tặng 1 từ thứ 6 đến chủ nhật tại tất cả chi nhánh.
+Tag đứa bạn hay rủ đi trà sữa vào đây nhé 👇
+#trasua #tradao #muamottangmot</textarea></label>
+      <div class="stats" id="k-stats"></div>
+    </div>
+    <div class="card">
+      <h3>Độ dài theo kênh</h3>
+      <div class="bars" id="k-bars"></div>
+      <h3 style="margin-top:20px">Xem trước trên feed</h3>
+      <div class="preview" id="k-prev"></div>
+      <ul class="meta" id="k-tips" style="padding-left:18px;margin:12px 0 0"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-utm" hidden>
+  <h2>Tạo link UTM</h2>
+  <p class="note">Gắn thẻ cho link để biết bài nào, kênh nào mang về khách trong Google Analytics.</p>
+  <div class="grid2">
+    <form class="card" id="u-form">
+      <label>Link đích<input id="u-url" type="url" value="https://example.com/khuyen-mai"></label>
+      <div class="row" style="margin-bottom:12px" id="u-presets"></div>
+      <div class="f2">
+        <label>utm_source (nguồn)<input id="u-src" value="facebook"></label>
+        <label>utm_medium (loại)<input id="u-med" value="social"></label>
+        <label>utm_campaign (chiến dịch)<input id="u-camp" value="tra-dao-thang-12"></label>
+        <label>utm_content (mẫu quảng cáo)<input id="u-cont" placeholder="VD: video-15s"></label>
+        <label>utm_term (từ khóa)<input id="u-term" placeholder="Tùy chọn"></label>
+      </div>
+    </form>
+    <div class="card">
+      <h3>Link hoàn chỉnh</h3>
+      <div class="mono" id="u-out"></div>
+      <div class="row" style="margin-top:12px"><button class="go" id="u-copy">Sao chép link</button></div>
+      <ul class="meta" style="padding-left:18px;margin:16px 0 0">
+        <li>Viết thường, dùng gạch nối thay khoảng trắng, không dấu: “tra-dao-thang-12”.</li>
+        <li>Giữ tên nguồn thống nhất: luôn “facebook”, đừng lúc “fb” lúc “Facebook”.</li>
+        <li>utm_content giúp so sánh các mẫu khác nhau trong cùng chiến dịch (A/B test).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Nội dung mẫu trong các ô nhập chỉ để minh họa. Dữ liệu lưu trong trình duyệt này; dùng “Sao lưu” để giữ một bản an toàn. Giới hạn ký tự theo quy định công khai của từng nền tảng, có thể thay đổi.</div></footer>
+
+<dialog id="dlg">
+  <form id="p-form" method="dialog">
+    <h2 id="p-h">Bài đăng</h2>
+    <label>Tiêu đề<input id="p-title" required placeholder="VD: Ra mắt trà đào cam sả"></label>
+    <div class="f2">
+      <label>Ngày<input id="p-date" type="date" required></label>
+      <label>Giờ<input id="p-time" type="time" value="19:00"></label>
+      <label>Kênh<select id="p-plat"></select></label>
+      <label>Trạng thái<select id="p-status"></select></label>
+    </div>
+    <label>Nội dung<textarea id="p-cap"></textarea></label>
+    <p class="meta" id="p-count"></p>
+    <div class="row" style="justify-content:space-between">
+      <button type="button" id="p-del" class="sm">Xóa</button>
+      <div class="row"><button type="button" id="p-cancel">Hủy</button><button class="go" id="p-save" type="submit">Lưu</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="set">
+  <form id="set-form" method="dialog">
+    <h2>Cài đặt AI</h2>
+    <p class="meta" style="margin:0 0 12px">Dán API key của AI bạn muốn dùng (ít nhất một). Key chỉ lưu trong trình duyệt này và gửi thẳng tới nhà cung cấp AI, không qua máy chủ nào khác. Chỉ dùng trên máy của bạn; đừng nhập key trên máy dùng chung.</p>
+    <div id="set-pv"></div>
+    <label>AI mặc định<select id="s-def"><option value="claude">Claude</option><option value="openai">ChatGPT</option><option value="gemini">Gemini</option></select></label>
+    <div class="row" style="justify-content:flex-end"><button class="go" type="submit">Lưu</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL=[
+ {k:'facebook',n:'Facebook',c:'#8fd3ff',max:63206,fold:125},
+ {k:'instagram',n:'Instagram',c:'#ff5c8a',max:2200,fold:125,tags:30},
+ {k:'tiktok',n:'TikTok',c:'#f4f4f4',max:4000,fold:100},
+ {k:'linkedin',n:'LinkedIn',c:'#5ab0ff',max:3000,fold:210},
+ {k:'x',n:'X (Twitter)',c:'#c9d6e3',max:280,fold:280},
+ {k:'threads',n:'Threads',c:'#ffb3c7',max:500,fold:500},
+ {k:'youtube',n:'YouTube',c:'#ff8a65',max:5000,fold:150}
+];
+const pl=k=>PL.find(p=>p.k===k)||PL[0];
+const ST=[{k:'idea',n:'Ý tưởng'},{k:'draft',n:'Đang viết'},{k:'review',n:'Chờ duyệt'},{k:'scheduled',n:'Đã lên lịch'},{k:'posted',n:'Đã đăng'}];
+const stn=k=>(ST.find(s=>s.k===k)||ST[0]).n;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const len=s=>[...(s||'')].length;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast('Đã sao chép')}catch{toast('Trình duyệt chặn sao chép, hãy bôi đen và copy')}};
+
+// fill selects
+const opt=(a)=>a.map(x=>`<option value="${x.k}">${esc(x.n)}</option>`).join('');
+$('c-plat').innerHTML=opt(PL);$('p-plat').innerHTML=opt(PL);$('p-status').innerHTML=opt(ST);
+$('f-plat').innerHTML='<option value="">Tất cả kênh</option>'+opt(PL);
+$('legend').innerHTML=PL.map(p=>`<span><i style="background:${p.c}"></i>${p.n}</span>`).join('');
+
+// ---------- storage ----------
+let posts=[],db=null,col=null;
+const LS='social-studio-posts';
+try{posts=JSON.parse(localStorage.getItem(LS)||'[]')}catch{posts=[]}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(posts))}catch{}};
+$('store-note').textContent='Lịch lưu trong trình duyệt này. Dùng “Sao lưu” để giữ một bản an toàn hoặc chuyển sang máy khác.';
+const t10=0;
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch{db=null}
+  if(!db)return;
+  col=db.collection('posts');
+  col.onSnapshot(snap=>{
+    clearTimeout(t10);
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    posts=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('store-note').textContent='Lịch được lưu chung: ai mở trang này cũng thấy cùng một lịch.';
+    renderCal();
+  },()=>{$('store-note').textContent='Không đọc được lịch chung, đang dùng bản trên trình duyệt.'});
+})();
+async function upsert(p){
+  if(col){try{await col.doc(p.id).set(p);return}catch(e){toast('Không lưu được: bạn có thể chỉ có quyền xem')}}
+  const i=posts.findIndex(x=>x.id===p.id);if(i<0)posts.push(p);else posts[i]=p;saveLocal();renderCal();
+}
+async function remove(id){
+  if(col){try{await col.doc(id).delete();return}catch{toast('Không xóa được')}}
+  posts=posts.filter(x=>x.id!==id);saveLocal();renderCal();
+}
+
+// ---------- calendar ----------
+const now=new Date();let cur=new Date(now.getFullYear(),now.getMonth(),1);
+const DOW=['T2','T3','T4','T5','T6','T7','CN'];
+function visible(){
+  const f=$('f-plat').value,q=$('f-q').value.trim().toLowerCase();
+  return posts.filter(p=>(!f||p.platform===f)&&(!q||(p.title+' '+(p.caption||'')).toLowerCase().includes(q)));
+}
+function renderCal(){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  $('m-title').textContent='Tháng '+(m+1)+', '+y;
+  const first=new Date(y,m,1),off=(first.getDay()+6)%7,start=new Date(y,m,1-off);
+  const vis=visible(),today=ymd(new Date());
+  const byDay={};vis.forEach(p=>(byDay[p.date]=byDay[p.date]||[]).push(p));
+  Object.values(byDay).forEach(a=>a.sort((a,b)=>(a.time||'').localeCompare(b.time||'')));
+  let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ps=byDay[k]||[];
+    if(i>=35&&d.getMonth()!==m)break;
+    h+=`<div class="day${d.getMonth()!==m?' out':''}${k===today?' today':''}" data-d="${k}" role="button" tabindex="0" aria-label="Ngày ${d.getDate()}, ${ps.length} bài"><span class="n">${d.getDate()}</span>`+
+      ps.slice(0,3).map(p=>`<button class="chip${p.status==='posted'?' posted':''}" data-id="${esc(p.id)}" style="background:${pl(p.platform).c}" title="${esc(p.title)}">${esc(p.time||'')} ${esc(p.title)}</button>`).join('')+
+      (ps.length>3?`<span class="more">+${ps.length-3} bài</span>`:'')+'</div>';
+  }
+  $('cal').innerHTML=h;
+  const mk=y+'-'+pad(m+1),inM=vis.filter(p=>p.date.startsWith(mk));
+  const c=s=>inM.filter(p=>p.status===s).length;
+  $('stats').innerHTML=[[inM.length,'Bài trong tháng',1],[c('posted'),'Đã đăng'],[c('scheduled'),'Đã lên lịch'],[c('draft')+c('review'),'Đang viết / chờ duyệt'],[c('idea'),'Ý tưởng']]
+    .map(([v,l,hot])=>`<div class="stat${hot?' hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(1,...PL.map(p=>inM.filter(x=>x.platform===p.k).length));
+  $('mix').innerHTML=inM.length?PL.map(p=>{const n=inM.filter(x=>x.platform===p.k).length;return `<div class="bar"><span>${p.n}</span><div><i style="width:${n/mx*100}%;background:${p.c}"></i></div><span>${n}</span></div>`}).join(''):'<div class="empty">Chưa có bài nào trong tháng này.</div>';
+  const up=posts.filter(p=>p.date>=today&&p.status!=='posted').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
+  $('upcoming').innerHTML=up.length?up.map(p=>`<div class="item"><span class="dot" style="background:${pl(p.platform).c}"></span><div><b>${esc(p.title)}</b><small>${esc(parse(p.date).toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric'}))} ${esc(p.time||'')} · ${esc(pl(p.platform).n)} · ${esc(stn(p.status))}</small></div><button class="sm" data-id="${esc(p.id)}">Sửa</button></div>`).join(''):'<div class="empty">Lịch còn trống. Bấm vào một ngày hoặc “+ Bài đăng mới” để bắt đầu.</div>';
+}
+$('m-prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);renderCal()};
+$('m-next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal()};
+$('m-today').onclick=()=>{cur=new Date(now.getFullYear(),now.getMonth(),1);renderCal()};
+$('f-plat').onchange=renderCal;$('f-q').oninput=renderCal;
+const calClick=e=>{
+  const b=e.target.closest('[data-id]');if(b){e.stopPropagation();openPost(posts.find(p=>p.id===b.dataset.id));return}
+  const d=e.target.closest('[data-d]');if(d)openPost(null,{date:d.dataset.d});
+};
+$('cal').onclick=calClick;$('upcoming').onclick=calClick;
+$('cal').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.d){e.preventDefault();openPost(null,{date:e.target.dataset.d})}};
+
+// ---------- post dialog ----------
+let editing=null;
+function openPost(p,pre={}){
+  editing=p;const v=p||{title:'',date:ymd(new Date()),time:'19:00',platform:'facebook',status:'draft',caption:'',...pre};
+  $('p-h').textContent=p?'Sửa bài đăng':'Bài đăng mới';
+  $('p-title').value=v.title;$('p-date').value=v.date;$('p-time').value=v.time||'';$('p-plat').value=v.platform;$('p-status').value=v.status;$('p-cap').value=v.caption||'';
+  $('p-del').hidden=!p;pcount();$('dlg').showModal();$('p-title').focus();
+}
+const pcount=()=>{const p=pl($('p-plat').value),n=len($('p-cap').value);$('p-count').innerHTML=`${n.toLocaleString('vi-VN')} / ${p.max.toLocaleString('vi-VN')} ký tự cho ${esc(p.n)}`+(n>p.max?' <span class="err">· vượt giới hạn</span>':'')};
+$('p-cap').oninput=pcount;$('p-plat').onchange=pcount;
+$('p-cancel').onclick=()=>$('dlg').close();
+$('p-del').onclick=()=>{if(editing){remove(editing.id);toast('Đã xóa bài')}$('dlg').close()};
+$('p-form').onsubmit=e=>{
+  e.preventDefault();
+  const p={id:editing?.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),title:$('p-title').value.trim(),date:$('p-date').value,time:$('p-time').value,platform:$('p-plat').value,status:$('p-status').value,caption:$('p-cap').value,updated:new Date().toISOString()};
+  if(!p.title||!p.date)return;
+  upsert(p);$('dlg').close();toast('Đã lưu vào lịch');
+  const d=parse(p.date);cur=new Date(d.getFullYear(),d.getMonth(),1);renderCal();
+};
+$('btn-new').onclick=()=>openPost(null);
+
+// ---------- AI ----------
+let sample=null;
+// ---------- AI providers (Claude, ChatGPT, Gemini) ----------
+const PV=[
+ {k:'claude',n:'Claude',keyUrl:'https://platform.claude.com/settings/keys',hint:'Lấy key tại Claude Console'},
+ {k:'openai',n:'ChatGPT',keyUrl:'https://platform.openai.com/api-keys',hint:'Lấy key tại OpenAI Platform'},
+ {k:'gemini',n:'Gemini',keyUrl:'https://aistudio.google.com/apikey',hint:'Lấy key tại Google AI Studio (có mức miễn phí)'}
+];
+const pvN=k=>(PV.find(p=>p.k===k)||{n:k}).n;
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('ss-ai')||'{}')||{}}catch{cfg={}}
+cfg.assign={research:'gemini',strategy:'claude',content:'openai',design:'claude',video:'gemini',...(cfg.assign||{})};
+cfg.def=cfg.def||'claude';
+const saveCfg=()=>{try{localStorage.setItem('ss-ai',JSON.stringify(cfg))}catch{}};
+const ready=k=>!!cfg[k]?.key;
+const readyList=()=>PV.filter(p=>ready(p.k)).map(p=>p.k);
+const pickPv=k=>ready(k)?k:ready(cfg.def)?cfg.def:readyList()[0];
+const AIErr=(code,message)=>Object.assign(new Error(message),{code});
+async function http(url,opt){
+  let r;try{r=await fetch(url,opt)}catch(e){if(e?.name==='AbortError')throw e;throw AIErr('network','Không kết nối được tới máy chủ AI (kiểm tra mạng).')}
+  let j=null;try{j=await r.json()}catch{}
+  if(!r.ok){const m=j?.error?.message||j?.message||('Lỗi HTTP '+r.status);throw AIErr(r.status===429?'rate_limited':r.status===401||r.status===403?'auth':'http',m)}
+  return j;
+}
+const H={
+ claude:()=>({'content-type':'application/json','x-api-key':cfg.claude.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'}),
+ openai:()=>({'content-type':'application/json','authorization':'Bearer '+cfg.openai.key}),
+ gemini:()=>({'content-type':'application/json','x-goog-api-key':cfg.gemini.key})
+};
+const CALL={
+ async claude(prompt,{web,signal}){
+   const model=cfg.claude.model||'claude-opus-5-5',hd=H.claude();
+   const messages=[{role:'user',content:prompt}],body={model,max_tokens:16000,messages};
+   if(/^claude-(opus-5-5|sonnet-5-5|fable)/.test(model)){hd['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}
+   if(web)body.tools=[{type:'web_search_20260318',name:'web_search',max_uses:5}];
+   let res,texts=[],sources=[],container;
+   for(let i=0;i<5;i++){
+     if(container)body.container=container;
+     res=await http('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body),signal});
+     if(res.container?.id)container=res.container.id;
+     for(const b of res.content||[]){
+       if(b.type==='text')texts.push(b.text);
+       if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(x=>x.url&&sources.push({url:x.url,title:x.title}));
+     }
+     if(res.stop_reason!=='pause_turn')break;
+     messages.push({role:'assistant',content:res.content});
+   }
+   if(res.stop_reason==='refusal')throw AIErr('refusal','Claude từ chối yêu cầu này, hãy thử AI khác.');
+   return {text:texts.join('\n'),last:(res.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),sources};
+ },
+ async openai(prompt,{web,signal}){
+   const body={model:cfg.openai.model,input:prompt};
+   if(web)body.tools=[{type:'web_search'}];
+   const res=await http('https://api.openai.com/v1/responses',{method:'POST',headers:H.openai(),body:JSON.stringify(body),signal});
+   const parts=(res.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text');
+   const sources=parts.flatMap(c=>c.annotations||[]).filter(a=>a.url).map(a=>({url:a.url,title:a.title}));
+   const text=res.output_text||parts.map(c=>c.text).join('');
+   return {text,last:text,sources};
+ },
+ async gemini(prompt,{web,signal}){
+   const m=String(cfg.gemini.model||'').replace(/^models\//,'');
+   const body={contents:[{role:'user',parts:[{text:prompt}]}]};
+   if(web)body.tools=[{google_search:{}}];
+   const res=await http(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:H.gemini(),body:JSON.stringify(body),signal});
+   const c=res.candidates?.[0];
+   if(!c)throw AIErr('http',res.promptFeedback?.blockReason?'Gemini chặn yêu cầu: '+res.promptFeedback.blockReason:'Gemini không trả lời.');
+   const text=(c.content?.parts||[]).map(p=>p.text||'').join('');
+   const sources=(c.groundingMetadata?.groundingChunks||[]).map(g=>({url:g.web?.uri,title:g.web?.title})).filter(x=>x.url);
+   return {text,last:text,sources};
+ }
+};
+const LIST={
+ async claude(){const r=await http('https://api.anthropic.com/v1/models?limit=100',{headers:H.claude()});const ids=(r.data||[]).map(m=>m.id);return {ids,best:ids.includes('claude-opus-5-5')?'claude-opus-5-5':ids[0]}},
+ async openai(){const r=await http('https://api.openai.com/v1/models',{headers:H.openai()});const ms=(r.data||[]).filter(m=>/^(gpt|o\d|chatgpt)/.test(m.id)&&!/audio|realtime|tts|transcribe|image|embedding|search|instruct|moderation|codex/.test(m.id)).sort((a,b)=>(b.created||0)-(a.created||0));const ids=ms.map(m=>m.id);return {ids,best:(ms.find(m=>/^gpt/.test(m.id)&&!/mini|nano/.test(m.id))||ms[0])?.id}},
+ async gemini(){const r=await http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:H.gemini()});const ids=(r.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/.test(m.name)&&!/embedding|image|tts|live|audio|vision/.test(m.name)).map(m=>m.name.replace(/^models\//,'')).sort().reverse();return {ids,best:ids.find(i=>/flash/.test(i)&&!/lite|preview|exp/.test(i))||ids[0]}}
+};
+function parseJSON(t){
+  const f=String(t||'').match(/```(?:json)?\s*([\s\S]*?)```/);
+  for(const c of [f?.[1],t,String(t||'').slice(t.indexOf('{'),t.lastIndexOf('}')+1)]){if(!c)continue;try{return JSON.parse(c)}catch{}}
+  throw AIErr('format','AI trả về sai định dạng, hãy chạy lại.');
+}
+async function ask(prompt,{provider,web,signal}={}){
+  const k=pickPv(provider);
+  if(!k)throw AIErr('nokey','Chưa có API key nào. Bấm “Cài đặt AI” để thêm.');
+  if(!cfg[k].model)throw AIErr('nomodel',`Chưa chọn model cho ${pvN(k)}. Mở “Cài đặt AI” và bấm Kiểm tra.`);
+  try{return {...await CALL[k](prompt,{web,signal}),provider:k}}
+  catch(e){if(web&&e.code==='http')return {...await CALL[k](prompt,{web:false,signal}),provider:k,noweb:true};throw e}
+}
+async function askJSON(prompt,o){
+  const r=await ask(prompt+'\nChỉ trả về JSON hợp lệ, không thêm chữ nào khác.',o);
+  let data;try{data=parseJSON(r.last)}catch{data=parseJSON(r.text)}
+  return {...r,data};
+}
+const errMsg=e=>e?.name==='AbortError'?'Đã dừng.':({nokey:e.message,nomodel:e.message,auth:'API key không đúng hoặc đã hết hạn: '+(e.message||''),rate_limited:'Đã chạm giới hạn hoặc hết hạn mức của nhà cung cấp AI. Thử lại sau, nạp thêm tiền hoặc đổi sang AI khác.',network:e.message}[e?.code])||(e?.message?'Lỗi: '+String(e.message).slice(0,240):'Có lỗi, hãy thử lại.');
+sample={json:async(p,o={})=>(await askJSON(p,{provider:o.provider,web:o.webSearch,signal:o.signal})).data,limits:async()=>({webSearch:true})};
+
+function renderSet(){
+  $('set-pv').innerHTML=PV.map(p=>`<div class="pv"><h3>${p.n}<a href="${p.keyUrl}" target="_blank" rel="noopener">${p.hint}</a></h3>
+   <label>API key<input id="k-${p.k}" type="password" autocomplete="off" spellcheck="false" value="${esc(cfg[p.k]?.key||'')}" placeholder="Dán key vào đây"></label>
+   <label>Model<input id="m-${p.k}" list="dl-${p.k}" value="${esc(cfg[p.k]?.model||'')}" placeholder="Bấm Kiểm tra để tải danh sách"><datalist id="dl-${p.k}"></datalist></label>
+   <div class="row"><button type="button" class="sm" data-test="${p.k}">Kiểm tra &amp; tải model</button><button type="button" class="sm" data-clear="${p.k}">Xóa key</button><span class="meta" id="st-${p.k}">${ready(p.k)?'Đã có key':'Chưa có key'}</span></div></div>`).join('');
+  $('s-def').value=cfg.def;
+}
+function readSet(){PV.forEach(p=>{const key=$('k-'+p.k).value.trim(),model=$('m-'+p.k).value.trim();cfg[p.k]=key?{key,model}:undefined});cfg.def=$('s-def').value;saveCfg()}
+$('btn-set').onclick=()=>{renderSet();$('set').showModal()};
+$('set-pv').onclick=async e=>{
+  const t=e.target.closest('[data-test],[data-clear]');if(!t)return;
+  const k=t.dataset.test||t.dataset.clear;
+  if(t.dataset.clear){$('k-'+k).value='';$('m-'+k).value='';$('st-'+k).textContent='Đã xóa, bấm Lưu';return}
+  readSet();if(!ready(k)){$('st-'+k).textContent='Hãy dán key trước';return}
+  $('st-'+k).textContent='Đang kiểm tra...';t.disabled=true;
+  try{const r=await LIST[k]();$('dl-'+k).innerHTML=r.ids.map(i=>`<option value="${esc(i)}">`).join('');if(!$('m-'+k).value||!r.ids.includes($('m-'+k).value))$('m-'+k).value=r.best||'';readSet();$('st-'+k).innerHTML=`<span class="ok">Key hợp lệ</span> · ${r.ids.length} model`}
+  catch(err){$('st-'+k).textContent=errMsg(err)}
+  t.disabled=false;
+};
+$('set-form').onsubmit=e=>{e.preventDefault();readSet();$('set').close();toast('Đã lưu cài đặt AI');aiWarn();renderAssign()};
+function aiWarn(){const n=readyList().length;$('ai-warn').hidden=n>0;$('ai-warn').textContent=n?'':'Chưa có API key nào: bấm “Cài đặt AI” ở trên cùng để thêm Claude, ChatGPT hoặc Gemini.'}
+
+// backup
+$('btn-bak').onclick=()=>{
+  const data={app:'social-studio',version:1,exported:new Date().toISOString(),posts,projects:projs};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='social-studio-'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();toast('Đã tải file sao lưu (không gồm API key)');
+};
+$('btn-res').onclick=()=>$('f-res').click();
+$('f-res').onchange=async()=>{
+  const f=$('f-res').files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='social-studio')throw 0;
+    const mp=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));(b||[]).forEach(x=>x&&x.id&&m.set(x.id,x));return [...m.values()]};
+    posts=mp(posts,d.posts);projs=mp(projs,d.projects);saveLocal();try{localStorage.setItem('social-studio-projects',JSON.stringify(projs))}catch{}
+    toast('Đã khôi phục, đang tải lại...');setTimeout(()=>location.reload(),600)}
+  catch{toast('File không đúng định dạng sao lưu')}
+  $('f-res').value='';
+};
+
+const noAI='Chưa có API key nào. Bấm “Cài đặt AI” để thêm.';
+let cRes=[];
+$('c-form').onsubmit=async e=>{
+  e.preventDefault();
+  
+  const p=pl($('c-plat').value);
+  if(!$('c-topic').value.trim()&&!$('c-brand').value.trim()){$('c-status').textContent='Hãy nhập sản phẩm hoặc nội dung muốn truyền tải.';return}
+  $('c-run').disabled=true;const who=$('c-ai').value==='all'?readyList():[pickPv($('c-ai').value)].filter(Boolean);$('c-status').textContent=(who.map(pvN).join(', ')||'AI')+' đang viết...';
+  const prompt=`Bạn là chuyên gia content marketing tại Việt Nam. Viết 3 phương án caption tiếng Việt khác nhau rõ rệt cho kênh ${p.n} (tối đa ${p.max} ký tự${p.tags?', tối đa '+p.tags+' hashtag':''}; phần quan trọng nhất phải nằm trong ${p.fold} ký tự đầu).
+Thương hiệu/sản phẩm: ${$('c-brand').value}
+Khách hàng mục tiêu: ${$('c-aud').value}
+Nội dung: ${$('c-topic').value}
+Giọng văn: ${$('c-tone').value}. Mục tiêu: ${$('c-goal').value}. Công thức: ${$('c-fw').value}. ${$('c-emoji').checked?'Có dùng emoji vừa phải.':'Không dùng emoji.'}
+Không bịa số liệu, giá, đánh giá hay cam kết không có trong thông tin trên.
+Trả về JSON đúng dạng: {"options":[{"angle":"tên ngắn của hướng tiếp cận","hook":"câu mở đầu","caption":"toàn bộ caption, có xuống dòng","hashtags":["#tag"],"cta":"lời kêu gọi hành động","best_time":"khung giờ đăng gợi ý và lý do ngắn"}]}`;
+  try{
+    if(!who.length)throw AIErr('nokey',noAI);
+    const rs=await Promise.allSettled(who.map(k=>askJSON(prompt,{provider:k})));
+    cRes=rs.flatMap(r=>r.status==='fulfilled'?(r.value.data?.options||[]).slice(0,3).map(o=>({...o,by:r.value.provider})):[]);
+    const bad=rs.filter(r=>r.status==='rejected');
+    if(!cRes.length&&bad.length)throw bad[0].reason;
+    renderC(p);$('c-status').textContent=bad.length?bad.length+' AI gặp lỗi: '+errMsg(bad[0].reason):'';
+  }catch(err){$('c-status').textContent=errMsg(err)}
+  $('c-run').disabled=false;
+};
+const full=o=>[o.caption,(o.hashtags||[]).join(' ')].filter(Boolean).join('\n\n');
+function renderC(p){
+  $('c-out').innerHTML=cRes.length?cRes.map((o,i)=>{const n=len(full(o));return `<div class="res"><div class="meta">${o.by?esc(pvN(o.by))+' · ':''}Phương án ${i+1} · ${esc(o.angle)}</div><div class="hook">${esc(o.hook)}</div><pre>${esc(o.caption)}</pre><div class="tags">${esc((o.hashtags||[]).join(' '))}</div><div class="meta">CTA: ${esc(o.cta)}<br>Giờ đăng: ${esc(o.best_time)}<br>${n} / ${p.max} ký tự${n>p.max?' <span class="err">vượt giới hạn</span>':''}</div><div class="row" style="margin-top:10px"><button class="sm" data-cp="${i}">Sao chép</button><button class="sm" data-ck="${i}">Kiểm tra</button><button class="sm go" data-add="${i}">Thêm vào lịch</button></div></div>`}).join(''):'<div class="empty">Không nhận được phương án nào, hãy thử lại.</div>';
+}
+$('c-out').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const o=cRes[b.dataset.cp??b.dataset.ck??b.dataset.add];if(!o)return;
+  if(b.dataset.cp!=null)copy(full(o));
+  else if(b.dataset.ck!=null){$('k-text').value=full(o);check();location.hash='kiem-tra'}
+  else openPost(null,{title:o.angle||o.hook,caption:full(o),platform:$('c-plat').value,status:'draft'});
+};
+
+let iRes=[];
+$('i-form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!readyList().length){$('i-status').textContent=noAI;return}
+  if(!$('i-niche').value.trim()){$('i-status').textContent='Hãy nhập ngành hoặc thương hiệu.';return}
+  $('i-run').disabled=true;$('i-status').textContent=(pvN(pickPv(cfg.def))||'AI')+' đang nghĩ...';
+  const prompt=`Bạn là content strategist tại Việt Nam. Gợi ý ${$('i-n').value} ý tưởng bài đăng social tiếng Việt cho: ${$('i-niche').value}. ${$('i-season').value?'Gắn với dịp/chủ đề: '+$('i-season').value+'.':''}
+Trộn các trụ cột: Giáo dục, Giải trí, Truyền cảm hứng, Bán hàng, Cộng đồng. Đa dạng định dạng (reel/video ngắn, carousel, ảnh đơn, livestream, bài viết dài, poll).
+Kênh chỉ chọn trong: facebook, instagram, tiktok, linkedin, x, threads, youtube.
+Trả về JSON: {"ideas":[{"title":"tiêu đề ngắn","pillar":"trụ cột","format":"định dạng","platform":"mã kênh","hook":"câu mở đầu gợi ý"}]}`;
+  try{const r=await sample.json(prompt);iRes=r?.ideas||[];renderI();$('i-status').textContent=''}
+  catch(err){$('i-status').textContent=errMsg(err)}
+  $('i-run').disabled=false;
+};
+function renderI(){
+  $('i-out').innerHTML=iRes.length?`<div class="list">`+iRes.map((o,i)=>`<div class="item"><span class="dot" style="background:${pl(o.platform).c}"></span><div><b>${esc(o.title)}</b><small>${esc(o.pillar)} · ${esc(o.format)} · ${esc(pl(o.platform).n)}</small><small>“${esc(o.hook)}”</small></div><button class="sm" data-i="${i}">+ Lịch</button></div>`).join('')+'</div>':'';
+}
+$('i-out').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=iRes[b.dataset.i];openPost(null,{title:o.title,caption:o.hook,platform:pl(o.platform).k,status:'idea'})};
+
+const F=[
+ ['AIDA','Chú ý → Quan tâm → Mong muốn → Hành động. Hợp bài bán hàng, ra mắt sản phẩm.'],
+ ['PAS','Nêu vấn đề → Khoét sâu nỗi đau → Đưa giải pháp. Hợp sản phẩm giải quyết “nỗi khổ” rõ ràng.'],
+ ['Trước – Sau – Cầu nối','Cuộc sống trước khi có sản phẩm, sau khi có, và sản phẩm là cầu nối.'],
+ ['Hook câu hỏi','“Bạn có đang … mà không biết?” Kích thích tò mò và bình luận.'],
+ ['Hook con số','“3 sai lầm khi …”, “5 cách để …”. Rõ giá trị, dễ lưu lại.'],
+ ['Hook ngược đời','Phát biểu trái với niềm tin phổ biến, rồi giải thích. Tăng tranh luận.'],
+ ['Hậu trường','Quy trình làm sản phẩm, đội ngũ, một ngày ở cửa hàng. Tăng độ tin cậy.']
+];
+$('formulas').innerHTML=F.map(([a,b])=>`<div class="formula"><b>${a}</b><span>${b}</span></div>`).join('');
+$('pillars').innerHTML=[['Giáo dục',30,'#8fd3ff'],['Giải trí',25,'#ffb3c7'],['Cộng đồng',15,'#c9d6e3'],['Truyền cảm hứng',10,'#5ab0ff'],['Bán hàng',20,'#ff5c8a']]
+ .map(([n,v,c])=>`<div class="bar"><span>${n}</span><div><i style="width:${v/30*100}%;background:${c}"></i></div><span>${v}%</span></div>`).join('');
+
+// ---------- checker ----------
+function check(){
+  const t=$('k-text').value,n=len(t);
+  const tags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]),emo=(t.match(/\p{Extended_Pictographic}/gu)||[]).length;
+  const words=(t.trim().match(/\S+/g)||[]).length,lines=t?t.split('\n').length:0;
+  $('k-stats').innerHTML=[[n,'Ký tự'],[words,'Từ'],[tags.length,'Hashtag'],[emo,'Emoji'],[lines,'Dòng']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('k-bars').innerHTML=PL.map(p=>{const r=n/p.max,w=Math.min(100,Math.max(r*100,n?1:0));return `<div class="bar"><span>${p.n}</span><div class="${r>1?'over':''}"><i style="width:${w}%;background:${p.c}"></i></div><span>${r>1?'Vượt':Math.round(r*100)+'%'}</span></div>`}).join('');
+  const fold=125,head=[...t].slice(0,fold).join('');
+  $('k-prev').innerHTML=`<b>Trang của bạn</b>${esc(head).replace(/\n/g,'<br>')}${n>fold?'<span>… Xem thêm</span>':''}`;
+  const tips=[];
+  if(n>280)tips.push('Quá dài cho X (280 ký tự): cần rút gọn hoặc tách thành thread.');
+  if(tags.length>30)tips.push('Instagram chỉ cho tối đa 30 hashtag.');
+  else if(tags.length>8)tips.push('Nhiều hashtag có thể trông như spam; 3–8 hashtag liên quan thường đủ.');
+  if(!tags.length&&n)tips.push('Chưa có hashtag: thêm vài hashtag thương hiệu và chủ đề.');
+  const first=t.split('\n')[0]||'';if(len(first)>fold)tips.push('Dòng đầu dài hơn 125 ký tự, hook có thể bị cắt trước “Xem thêm”.');
+  if(n&&!/(inbox|nhắn|bình luận|comment|tag|đăng ký|mua|đặt|link|bấm|click|chia sẻ|lưu)/i.test(t))tips.push('Chưa thấy lời kêu gọi hành động (CTA) rõ ràng.');
+  $('k-tips').innerHTML=(tips.length?tips:['Bài ổn cho hầu hết các kênh.']).map(x=>`<li>${esc(x)}</li>`).join('');
+}
+$('k-text').oninput=check;
+
+// ---------- UTM ----------
+const PRE=[['Facebook','facebook','social'],['Instagram','instagram','social'],['TikTok','tiktok','social'],['Zalo','zalo','social'],['Email','newsletter','email'],['Quảng cáo FB','facebook','cpc']];
+$('u-presets').innerHTML=PRE.map((p,i)=>`<button type="button" class="sm" data-p="${i}">${p[0]}</button>`).join('');
+$('u-presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[b.dataset.p];$('u-src').value=p[1];$('u-med').value=p[2];utm()};
+const slug=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9_.-]+/g,'-').replace(/^-+|-+$/g,'');
+function utm(){
+  let u;try{u=new URL($('u-url').value.trim())}catch{$('u-out').textContent='Link đích chưa hợp lệ (cần bắt đầu bằng https://).';return}
+  [['utm_source','u-src'],['utm_medium','u-med'],['utm_campaign','u-camp'],['utm_content','u-cont'],['utm_term','u-term']].forEach(([k,id])=>{const v=slug($(id).value);if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)});
+  $('u-out').textContent=u.toString();
+}
+$('u-form').oninput=utm;$('u-form').onsubmit=e=>e.preventDefault();
+$('u-copy').onclick=()=>copy($('u-out').textContent);
+
+// ---------- AI team ----------
+const AG=[
+ {k:'research',n:'Nghiên cứu',ab:'NC',role:'Thị trường, đối thủ, chân dung khách hàng, xu hướng'},
+ {k:'strategy',n:'Chiến lược',ab:'CL',role:'Định vị, trụ cột nội dung, KPI, kế hoạch 30 ngày'},
+ {k:'content',n:'Nội dung',ab:'ND',role:'Bài chủ lực viết sẵn cho từng kênh'},
+ {k:'design',n:'Thiết kế',ab:'TK',role:'Bộ nhận diện, brief và prompt cho Canva'},
+ {k:'video',n:'Video',ab:'VD',role:'Kịch bản, phân cảnh, phụ đề, các bước CapCut'}
+];
+$('a-pl').innerHTML=PL.map(p=>`<label><input type="checkbox" id="a-pl-${p.k}" ${['facebook','instagram','tiktok'].includes(p.k)?'checked':''}> ${p.n}</label>`).join('');
+$('a-start').value=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+let projs=[],proj=null,sel='research',running=null,pcol=null;
+const LSP='social-studio-projects',LSC='social-studio-cur';
+try{projs=JSON.parse(localStorage.getItem(LSP)||'[]')}catch{projs=[]}
+const newProj=()=>({id:'pr'+Date.now().toString(36),name:'',brief:{},out:{},ext:{},updated:''});
+const curId=(()=>{try{return localStorage.getItem(LSC)}catch{return null}})();
+proj=projs.find(p=>p.id===curId)||projs[0]||newProj();
+function briefFrom(){return{name:$('a-name').value.trim(),brand:$('a-brand').value.trim(),aud:$('a-aud').value.trim(),goal:$('a-goal').value,start:$('a-start').value,note:$('a-note').value.trim(),plats:PL.filter(p=>$('a-pl-'+p.k).checked).map(p=>p.k),web:$('a-web').checked}}
+function briefTo(b){
+  $('a-name').value=b.name||'';$('a-brand').value=b.brand||'';$('a-aud').value=b.aud||'';if(b.goal)$('a-goal').value=b.goal;if(b.start)$('a-start').value=b.start;$('a-note').value=b.note||'';
+  if(b.plats)PL.forEach(p=>$('a-pl-'+p.k).checked=b.plats.includes(p.k));if(b.web!=null)$('a-web').checked=b.web;
+}
+async function saveProj(){
+  proj.updated=new Date().toISOString();proj.name=proj.brief.name||proj.name||'Dự án chưa đặt tên';
+  const i=projs.findIndex(p=>p.id===proj.id);if(i<0)projs.unshift(proj);else projs[i]=proj;
+  try{localStorage.setItem(LSP,JSON.stringify(projs.slice(0,20)));localStorage.setItem(LSC,proj.id)}catch{}
+  if(pcol){try{await pcol.doc(proj.id).set(JSON.parse(JSON.stringify(proj)))}catch{}}
+  renderProjSel();
+}
+function renderProjSel(){
+  const list=projs.some(p=>p.id===proj.id)?projs:[proj,...projs];
+  $('a-proj').innerHTML=list.map(p=>`<option value="${esc(p.id)}"${p.id===proj.id?' selected':''}>${esc(p.name||'Dự án mới')}</option>`).join('');
+}
+$('a-proj').onchange=()=>{const p=projs.find(x=>x.id===$('a-proj').value);if(p&&!running){proj=p;briefTo(p.brief||{});try{localStorage.setItem(LSC,p.id)}catch{};renderTeam()}};
+$('a-newproj').onclick=()=>{if(running)return;proj=newProj();briefTo({plats:['facebook','instagram','tiktok'],web:true});$('a-start').value=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));sel='research';renderProjSel();renderTeam()};
+(async()=>{
+  let d=null;try{d=await window.claude?.use?.('db')}catch{}
+  if(!d)return;pcol=d.collection('projects');
+  pcol.onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    const remote=s.docs.map(x=>x.data());
+    const ids=new Set(remote.map(p=>p.id));
+    projs=[...remote,...projs.filter(p=>!ids.has(p.id))].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+    if(!running){const r=projs.find(p=>p.id===proj.id);if(r&&r.updated>(proj.updated||'')){proj=r;renderTeam()}}
+    renderProjSel();
+  },()=>{});
+})();
+
+function renderTeam(){
+  $('team').innerHTML=AG.map(a=>{
+    const st=running===a.k?'run':proj.out[a.k]?.err?'err':proj.out[a.k]?.data?'done':'';
+    const lbl=st==='run'?'Đang làm việc...':st==='done'?'Đã xong':st==='err'?'Gặp lỗi':'Đang chờ';
+    return `<button class="agent ${st}" data-a="${a.k}" aria-pressed="${sel===a.k}"><span class="av">${a.ab}</span><b>${a.n}</b><small>${a.role}</small><span class="st">${lbl}</span></button>`}).join('');
+  renderPanel();
+}
+$('team').onclick=e=>{const b=e.target.closest('[data-a]');if(b){sel=b.dataset.a;renderTeam()}};
+
+const ctxBrief=b=>`THÔNG TIN DỰ ÁN
+- Thương hiệu & sản phẩm: ${b.brand||'(chưa có)'}
+- Khách hàng mục tiêu: ${b.aud||'(chưa có)'}
+- Mục tiêu chính: ${b.goal}
+- Kênh: ${(b.plats||[]).map(k=>pl(k).n).join(', ')}
+- Ngân sách/giới hạn/ghi chú: ${b.note||'không có'}`;
+const prev=(k,cap=7000)=>{const d=proj.out[k]?.data;return d?JSON.stringify(d).slice(0,cap):'(chưa có)'};
+const RULE='Viết bằng tiếng Việt, cụ thể, áp dụng được ngay cho thị trường Việt Nam. Không bịa số liệu, giá, đánh giá khách hàng hay thành tích; con số nào không có nguồn thì ghi rõ là ước tính. Chỉ trả về JSON đúng cấu trúc yêu cầu.';
+const PROMPTS={
+ research:b=>`Bạn là chuyên viên nghiên cứu thị trường. ${b.web?'Hãy tìm kiếm web để lấy thông tin mới nhất về thị trường, đối thủ và xu hướng social tại Việt Nam, và ghi nguồn.':'Phân tích từ hiểu biết của bạn, ghi rõ đây là nhận định chưa kiểm chứng.'}
+${ctxBrief(b)}
+${RULE}
+JSON: {"summary":"tóm tắt 3-4 câu","market":["điểm chính về thị trường, quy mô, tăng trưởng"],"personas":[{"name":"tên chân dung","desc":"mô tả","pains":["nỗi đau"],"motivations":["động lực mua"],"channels":["kênh hay dùng"]}],"competitors":[{"name":"đối thủ","strengths":"điểm mạnh","weaknesses":"điểm yếu","content":"cách họ làm nội dung"}],"trends":["xu hướng nội dung/social đang lên"],"opportunities":["cơ hội cho thương hiệu"],"risks":["rủi ro cần tránh"],"sources":[{"title":"tên nguồn","url":"https://..."}]}`,
+ strategy:b=>`Bạn là giám đốc chiến lược nội dung. Dựa trên nghiên cứu dưới đây, lập chiến lược và kế hoạch nội dung 30 ngày bắt đầu từ ${b.start}.
+${ctxBrief(b)}
+KẾT QUẢ NGHIÊN CỨU: ${prev('research')}
+${RULE}
+Kế hoạch chỉ dùng các kênh: ${(b.plats||[]).join(', ')}. Khoảng 18-30 bài, phân bổ hợp lý theo tuần.
+JSON: {"positioning":"tuyên bố định vị","key_message":"thông điệp chính","tone":"giọng thương hiệu","pillars":[{"name":"trụ cột","share":30,"desc":"mô tả và ví dụ"}],"channels":[{"platform":"mã kênh","role":"vai trò của kênh","frequency":"tần suất","best_times":"khung giờ"}],"kpis":[{"metric":"chỉ số","target":"mục tiêu 30 ngày","how":"cách đo"}],"phases":[{"week":"Tuần 1","focus":"trọng tâm"}],"plan":[{"day":1,"time":"19:00","platform":"mã kênh","title":"tiêu đề bài","format":"định dạng","pillar":"trụ cột"}]}`,
+ content:b=>`Bạn là copywriter social media hàng đầu. Viết sẵn các bài chủ lực (5-6 bài) từ kế hoạch dưới đây, ưu tiên bài quan trọng nhất của mỗi kênh, đúng giới hạn ký tự từng kênh (X 280, Threads 500, Instagram 2200).
+${ctxBrief(b)}
+CHIẾN LƯỢC: ${prev('strategy',9000)}
+${RULE}
+JSON: {"posts":[{"day":1,"platform":"mã kênh","title":"tiêu đề nội bộ","format":"định dạng","hook":"câu mở đầu","caption":"toàn bộ caption có xuống dòng","hashtags":["#tag"],"cta":"kêu gọi hành động","visual_note":"gợi ý hình ảnh đi kèm"}]}`,
+ design:b=>`Bạn là art director. Từ chiến lược và các bài viết dưới đây, đề xuất bộ nhận diện cho chiến dịch và viết brief thiết kế cho từng ấn phẩm, kèm prompt dán vào Canva Magic Design và prompt tạo ảnh AI.
+${ctxBrief(b)}
+CHIẾN LƯỢC: ${prev('strategy',4000)}
+BÀI VIẾT: ${prev('content',6000)}
+${RULE}
+Kích thước theo kênh: Facebook 1080x1350, Instagram post 1080x1350, Story/Reels/TikTok 1080x1920, LinkedIn 1200x1200, YouTube thumbnail 1280x720.
+JSON: {"style":{"mood":"phong cách","colors":[{"name":"tên màu","hex":"#RRGGBB","use":"dùng cho"}],"fonts":"gợi ý font có trong Canva hỗ trợ tiếng Việt","dos":["nên"],"donts":["tránh"]},"assets":[{"name":"tên ấn phẩm","for_post":"tiêu đề bài liên quan","platform":"mã kênh","size":"1080x1350","layout":"bố cục chi tiết","headline":"chữ chính trên ảnh","subtext":"chữ phụ","canva_prompt":"prompt tiếng Việt cho Canva Magic Design","image_prompt":"prompt tiếng Anh cho công cụ tạo ảnh AI"}]}`,
+ video:b=>`Bạn là đạo diễn video ngắn và editor CapCut. Viết kịch bản 2-3 video ngắn (TikTok/Reels/Shorts) cho chiến dịch dưới đây, quay được bằng điện thoại.
+${ctxBrief(b)}
+CHIẾN LƯỢC: ${prev('strategy',4000)}
+BÀI VIẾT: ${prev('content',4000)}
+${RULE}
+JSON: {"videos":[{"title":"tên video","platform":"mã kênh","duration":"15-30s","concept":"ý tưởng","hook":"3 giây đầu","scenes":[{"start":0,"end":3,"shot":"góc máy/cảnh quay","action":"diễn biến","voiceover":"lời thoại","text_overlay":"chữ trên màn hình"}],"music":"gợi ý nhạc/âm thanh trend","capcut_steps":["bước dựng trong CapCut, nêu tên tính năng như Tự động phụ đề, Xóa nền, Hiệu ứng, Keyframe, Template"],"caption":"caption đăng kèm","shooting_list":["đạo cụ/cảnh cần chuẩn bị"]}]}`
+};
+
+let abort=null;
+async function runAgent(k){
+  proj.brief=briefFrom();
+  running=k;sel=k;proj.out[k]={...(proj.out[k]||{}),err:null};renderTeam();
+  abort=new AbortController();const signal=abort.signal;
+  try{
+    const lead=pickPv(cfg.assign[k]);
+    if(!lead)throw AIErr('nokey',noAI);
+    const team=$('a-council').checked&&readyList().length>1?readyList():[lead];
+    const web=k==='research'&&proj.brief.web;
+    $('a-status').textContent=`${AG.find(a=>a.k===k).n} đang làm việc: ${team.map(pvN).join(', ')}...`;
+    const rs=await Promise.allSettled(team.map(p=>askJSON(PROMPTS[k](proj.brief),{provider:p,web,signal})));
+    const ok=rs.filter(r=>r.status==='fulfilled').map(r=>r.value);
+    if(!ok.length)throw rs[0].reason;
+    const main=ok.find(r=>r.provider===lead)||ok[0];
+    let data=main.data,by=[main.provider],merged='';
+    if(ok.length>1){
+      $('a-status').textContent=`${pvN(main.provider)} đang gộp kết quả của ${ok.map(r=>pvN(r.provider)).join(', ')}...`;
+      const m=await askJSON(`Bạn là trưởng nhóm marketing. ${ok.length} AI vừa cùng làm nhiệm vụ "${AG.find(a=>a.k===k).role}" cho dự án dưới đây. Hãy gộp thành MỘT kết quả tốt nhất: giữ ĐÚNG cấu trúc JSON như các bản, lấy ý hay và cụ thể nhất của từng bản, bỏ trùng lặp, chỗ mâu thuẫn thì chọn phương án hợp lý hơn, không bịa thêm số liệu. Viết tiếng Việt.
+${ctxBrief(proj.brief)}
+`+ok.map(r=>`--- BẢN CỦA ${pvN(r.provider)} ---\n${JSON.stringify(r.data).slice(0,14000)}`).join('\n'),{provider:main.provider,signal});
+      data=m.data;by=ok.map(r=>r.provider);merged=main.provider;
+    }
+    const src=ok.flatMap(r=>r.sources||[]);
+    if(k==='research'&&src.length){const seen=new Set((data.sources||[]).map(x=>x.url));data.sources=[...(data.sources||[]),...src.filter(x=>!seen.has(x.url)&&seen.add(x.url))].slice(0,20)}
+    proj.out[k]={data,at:new Date().toISOString(),web:web&&!ok.every(r=>r.noweb),by,merged,failed:rs.filter(r=>r.status==='rejected').map(r=>errMsg(r.reason))};
+  }catch(e){
+    proj.out[k]={...(proj.out[k]||{}),err:errMsg(e)};
+    running=null;renderTeam();await saveProj();throw e;
+  }
+  running=null;await saveProj();renderTeam();
+}
+$('a-form').onsubmit=async e=>{
+  e.preventDefault();if(running)return;
+  if(!$('a-brand').value.trim()){$('a-status').textContent='Hãy mô tả thương hiệu và sản phẩm trước.';return}
+  $('a-run').disabled=true;$('a-stop').hidden=false;
+  try{for(const a of AG)await runAgent(a.k);$('a-status').textContent='Cả đội đã xong. Bấm vào từng trợ lý để xem kết quả.'}
+  catch(e){$('a-status').textContent='Đội đã dừng ở bước '+AG.find(a=>a.k===sel).n+': '+errMsg(e)}
+  $('a-run').disabled=false;$('a-stop').hidden=true;
+};
+$('a-stop').onclick=()=>abort?.abort();
+
+const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+const plN=k=>esc(pl(k).n);
+const dayDate=d=>{const s=parse(proj.brief.start||ymd(new Date()));return ymd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+(Number(d)||1)-1))};
+const RENDER={
+ research:d=>`<h3>Tóm tắt</h3><p>${esc(d.summary)}</p>
+  <h3>Thị trường</h3><ul>${L(d.market)}</ul>
+  <h3>Chân dung khách hàng</h3><div class="kv">${(d.personas||[]).map(p=>`<div><b>${esc(p.name)}</b>${esc(p.desc)}<p class="meta" style="margin:6px 0 0">Nỗi đau: ${esc((p.pains||[]).join('; '))}<br>Động lực: ${esc((p.motivations||[]).join('; '))}<br>Kênh: ${esc((p.channels||[]).join(', '))}</p></div>`).join('')}</div>
+  <h3>Đối thủ</h3><div class="scroll"><table class="stack"><thead><tr><th>Đối thủ</th><th>Điểm mạnh</th><th>Điểm yếu</th><th>Cách làm nội dung</th></tr></thead><tbody>${(d.competitors||[]).map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.strengths)}</td><td>${esc(c.weaknesses)}</td><td>${esc(c.content)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Xu hướng</h3><ul>${L(d.trends)}</ul><h3>Cơ hội</h3><ul>${L(d.opportunities)}</ul><h3>Rủi ro</h3><ul>${L(d.risks)}</ul>
+  ${(d.sources||[]).length?`<h3>Nguồn</h3><ul>${d.sources.map(s=>/^https:\/\//.test(s.url||'')?`<li><a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:var(--sky)">${esc(s.title||s.url)}</a></li>`:`<li>${esc(s.title)}</li>`).join('')}</ul>`:''}`,
+ strategy:d=>`<div class="kv"><div><b>Định vị</b>${esc(d.positioning)}</div><div><b>Thông điệp chính</b>${esc(d.key_message)}</div><div><b>Giọng thương hiệu</b>${esc(d.tone)}</div></div>
+  <h3>Trụ cột nội dung</h3><div class="bars">${(d.pillars||[]).map((p,i)=>`<div class="bar" style="grid-template-columns:9em minmax(0,1fr) 3em"><span>${esc(p.name)}</span><div><i style="width:${Math.min(100,Number(p.share)||0)}%;background:${PL[i%PL.length].c}"></i></div><span>${esc(p.share)}%</span></div><p class="meta" style="margin:-4px 0 6px">${esc(p.desc)}</p>`).join('')}</div>
+  <h3>Vai trò từng kênh</h3><div class="scroll"><table class="stack"><thead><tr><th>Kênh</th><th>Vai trò</th><th>Tần suất</th><th>Giờ đăng</th></tr></thead><tbody>${(d.channels||[]).map(c=>`<tr><td>${plN(c.platform)}</td><td>${esc(c.role)}</td><td>${esc(c.frequency)}</td><td>${esc(c.best_times)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>KPI 30 ngày</h3><div class="scroll"><table class="stack"><thead><tr><th>Chỉ số</th><th>Mục tiêu</th><th>Cách đo</th></tr></thead><tbody>${(d.kpis||[]).map(c=>`<tr><td>${esc(c.metric)}</td><td>${esc(c.target)}</td><td>${esc(c.how)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Lộ trình</h3><ul>${(d.phases||[]).map(p=>`<li><b>${esc(p.week)}:</b> ${esc(p.focus)}</li>`).join('')}</ul>
+  <h3>Kế hoạch ${(d.plan||[]).length} bài</h3><div class="row" style="margin-bottom:8px"><button class="sm go" data-act="plan2cal">Đưa tất cả vào lịch</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ngày</th><th>Kênh</th><th>Bài</th><th>Định dạng</th><th>Trụ cột</th></tr></thead><tbody>${(d.plan||[]).map(p=>`<tr><td>${esc(parse(dayDate(p.day)).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}))} ${esc(p.time||'')}</td><td>${plN(p.platform)}</td><td>${esc(p.title)}</td><td>${esc(p.format)}</td><td>${esc(p.pillar)}</td></tr>`).join('')}</tbody></table></div>`,
+ content:d=>`<div class="out" style="margin-top:0">${(d.posts||[]).map((o,i)=>`<div class="res"><div class="meta">${plN(o.platform)} · ${esc(o.format)} · ngày ${esc(o.day)}</div><div class="hook">${esc(o.title)}</div><pre>${esc(o.caption)}</pre><div class="tags">${esc((o.hashtags||[]).join(' '))}</div><div class="meta">CTA: ${esc(o.cta)}<br>Hình ảnh: ${esc(o.visual_note)}<br>${len(o.caption)} / ${pl(o.platform).max} ký tự</div><div class="row" style="margin-top:10px"><button class="sm" data-act="cp-post" data-i="${i}">Sao chép</button><button class="sm go" data-act="post2cal" data-i="${i}">Thêm vào lịch</button></div></div>`).join('')}</div>`,
+ design:d=>{const s=d.style||{};return `<h3>Bộ nhận diện chiến dịch</h3><p>${esc(s.mood)}</p>
+  <div class="row" style="gap:12px;margin-bottom:10px">${(s.colors||[]).map(c=>`<div style="display:flex;gap:8px;align-items:center"><span style="width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:${/^#[0-9a-f]{3,8}$/i.test(c.hex||'')?c.hex:'transparent'}"></span><span class="meta">${esc(c.name)}<br>${esc(c.hex)} · ${esc(c.use)}</span></div>`).join('')}</div>
+  <p class="meta">Font: ${esc(s.fonts)}</p><div class="kv"><div><b>Nên</b><ul>${L(s.dos)}</ul></div><div><b>Tránh</b><ul>${L(s.donts)}</ul></div></div>
+  <h3>Ấn phẩm cần làm</h3><p class="meta">Sao chép prompt, mở Canva, vào Magic Design và dán prompt; chỉnh màu theo bộ nhận diện ở trên.</p>
+  <div class="out" style="margin-top:0">${(d.assets||[]).map((a,i)=>{const cv=proj.canva?.[i];return `<div class="res"><div class="meta">${plN(a.platform)} · ${esc(a.size)} · cho bài “${esc(a.for_post)}”</div><div class="hook">${esc(a.name)}</div><p style="margin:0 0 6px"><b>Chữ chính:</b> ${esc(a.headline)}<br><b>Chữ phụ:</b> ${esc(a.subtext)}</p><p class="meta" style="margin:0 0 6px">Bố cục: ${esc(a.layout)}</p><div class="mono" style="margin-bottom:6px">${esc(a.canva_prompt)}</div>${cv?`<p style="margin:0 0 8px">${cv.ok&&/^https:\/\//.test(cv.edit_url||'')?`<a class="btn" style="border-color:var(--pink)" href="${esc(cv.edit_url)}" target="_blank" rel="noopener">Mở bản thiết kế trong Canva</a> `:''}<span class="meta">${cv.ok?'Đã tạo':'Chưa tạo được'}${cv.note?': '+esc(cv.note):''}</span></p>`:''}<div class="row"><button class="sm go" data-act="cp-canva" data-i="${i}">Sao chép prompt Canva</button><button class="sm" data-act="cp-img" data-i="${i}">Sao chép prompt ảnh AI</button><a class="btn" href="https://www.canva.com/" target="_blank" rel="noopener">Mở Canva</a></div></div>`}).join('')}</div>`},
+ video:d=>`<div class="out" style="margin-top:0">${(d.videos||[]).map((v,i)=>`<div class="res"><div class="meta">${plN(v.platform)} · ${esc(v.duration)}</div><div class="hook">${esc(v.title)}</div><p style="margin:0 0 8px">${esc(v.concept)}<br><b>Hook 3 giây:</b> ${esc(v.hook)}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Thời gian</th><th>Cảnh quay</th><th>Diễn biến</th><th>Lời thoại</th><th>Chữ trên màn hình</th></tr></thead><tbody>${(v.scenes||[]).map(s=>`<tr><td>${esc(s.start)}–${esc(s.end)}s</td><td>${esc(s.shot)}</td><td>${esc(s.action)}</td><td>${esc(s.voiceover)}</td><td>${esc(s.text_overlay)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="meta">Nhạc: ${esc(v.music)}</p><b>Dựng trong CapCut</b><ul>${L(v.capcut_steps)}</ul><b>Chuẩn bị khi quay</b><ul>${L(v.shooting_list)}</ul>
+  <div class="row"><button class="sm" data-act="cp-script" data-i="${i}">Sao chép kịch bản</button><button class="sm go" data-act="cp-srt" data-i="${i}">Sao chép phụ đề SRT</button><button class="sm" data-act="vid2cal" data-i="${i}">Thêm vào lịch</button><a class="btn" href="https://www.capcut.com/" target="_blank" rel="noopener">Mở CapCut</a></div></div>`).join('')}</div>`
+};
+const canvaBusy='';
+function renderPanel(){
+  const a=AG.find(x=>x.k===sel),o=proj.out[sel]||{},ex=proj.ext?.[sel];
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${a.n}</h2><button class="sm" data-act="rerun"${running?' disabled':''}>${o.data?'Chạy lại bước này':'Chạy riêng bước này'}</button></div>`;
+  if(running===sel)h+='<div class="empty">Đang làm việc, kết quả sẽ hiện ở đây...</div>';
+  else if(o.data){try{h+=`<p class="meta">Xong lúc ${esc(new Date(o.at).toLocaleString('vi-VN'))} · thực hiện bởi ${esc((o.by||[]).map(pvN).join(' + ')||'AI')}${o.merged?' (gộp bởi '+esc(pvN(o.merged))+')':''}${o.web?' · có tìm kiếm web':''}${o.failed?.length?' · <span class="err">'+o.failed.length+' AI lỗi: '+esc(o.failed[0])+'</span>':''}</p>`+RENDER[sel](o.data)}catch{h+='<div class="empty">Kết quả không đúng định dạng, hãy chạy lại.</div>'}}
+  else h+=`<div class="empty">${o.err?esc(o.err):a.role+'. Điền brief bên cạnh rồi bấm “Chạy cả đội”.'}</div>`;
+  h+=`<div class="ext"><h3>Dán thêm câu trả lời từ AI khác</h3><p class="meta">Dùng khi bạn muốn hỏi thêm một AI khác ngoài trang (ví dụ bản ChatGPT hoặc Gemini miễn phí trên web): sao chép yêu cầu, dán câu trả lời của họ vào đây để AI trưởng nhóm so sánh và gộp.</p>
+   <div class="row" style="margin-bottom:10px"><button class="sm" data-act="cp-prompt">Sao chép yêu cầu</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a></div>
+   <label>Câu trả lời từ AI khác<textarea id="x-${sel}" placeholder="Dán câu trả lời của ChatGPT hoặc Gemini vào đây">${esc(ex?.input||'')}</textarea></label>
+   <div class="row"><button class="sm go" data-act="merge">So sánh và gộp</button><span class="meta" id="x-st"></span></div>
+   ${ex?.result?`<div class="res" style="margin-top:12px"><b>Điểm mới đáng lấy</b><ul>${L(ex.result.new_points)}</ul><b>Khác biệt và nên chọn bên nào</b><ul>${L(ex.result.differences)}</ul><b>Kết luận</b><p style="margin:4px 0 0">${esc(ex.result.recommendation)}</p></div>`:''}</div>`;
+  $('a-panel').innerHTML=h;
+}
+const srt=v=>{const t=s=>{s=Number(s)||0;return `00:${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))},${String(Math.round((s%1)*1000)).padStart(3,'0')}`};return (v.scenes||[]).filter(s=>s.voiceover||s.text_overlay).map((s,i)=>`${i+1}\n${t(s.start)} --> ${t(s.end)}\n${s.voiceover||s.text_overlay}\n`).join('\n')};
+$('a-panel').onclick=async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,i=b.dataset.i,d=proj.out[sel]?.data;
+  if(act==='rerun'){if(running)return;try{await runAgent(sel);$('a-status').textContent='Đã chạy xong bước '+AG.find(a=>a.k===sel).n+'.'}catch{}return}
+  if(act==='cp-prompt'){proj.brief=briefFrom();copy(PROMPTS[sel](proj.brief).replace(/Chỉ trả về JSON đúng cấu trúc yêu cầu\./,'Trình bày rõ ràng theo các mục.').replace(/\nJSON: [\s\S]*$/,''));return}
+  if(act==='merge'){
+    const mergeLead=pickPv(cfg.assign[sel]);
+    const txt=$('x-'+sel).value.trim();if(!txt){$('x-st').textContent='Hãy dán câu trả lời trước.';return}
+    if(!readyList().length){$('x-st').textContent=noAI;return}
+    b.disabled=true;$('x-st').textContent='Đang so sánh...';
+    try{
+      const r=await sample.json(`So sánh kết quả của đội với câu trả lời từ một AI khác cho cùng nhiệm vụ "${AG.find(a=>a.k===sel).role}".
+${ctxBrief(proj.brief)}
+KẾT QUẢ CỦA ĐỘI: ${prev(sel,8000)}
+CÂU TRẢ LỜI CỦA AI KHÁC: ${txt.slice(0,12000)}
+Tiếng Việt, thẳng thắn, không bịa. JSON: {"new_points":["ý hay chỉ AI kia có, đáng bổ sung"],"differences":["chỗ hai bên khác nhau và nên chọn bên nào, vì sao"],"recommendation":"kết luận gộp 2-4 câu"}`,{provider:mergeLead});
+      proj.ext=proj.ext||{};proj.ext[sel]={input:txt,result:r};await saveProj();renderPanel();
+    }catch(err){$('x-st').textContent=errMsg(err);b.disabled=false}
+    return}
+  if(!d)return;
+  if(act==='plan2cal'){
+    b.disabled=true;let n=0;
+    for(const p of d.plan||[]){await upsert({id:'p'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,5),title:p.title,date:dayDate(p.day),time:p.time||'19:00',platform:pl(p.platform).k,status:'idea',caption:`${p.format||''} · ${p.pillar||''}`,updated:new Date().toISOString()})}
+    toast(`Đã thêm ${n} bài vào lịch`);b.disabled=false;return}
+  if(act==='cp-post'||act==='post2cal'){const o=d.posts[i],t=[o.caption,(o.hashtags||[]).join(' ')].filter(Boolean).join('\n\n');
+    if(act==='cp-post')copy(t);else openPost(null,{title:o.title,caption:t,platform:pl(o.platform).k,date:dayDate(o.day),status:'draft'});return}
+  if(act==='cp-canva')return copy(d.assets[i].canva_prompt);
+  if(act==='cp-img')return copy(d.assets[i].image_prompt);
+  const v=d.videos?.[i];if(!v)return;
+  if(act==='cp-srt')return copy(srt(v));
+  if(act==='cp-script')return copy(`${v.title}\nHook: ${v.hook}\n\n`+(v.scenes||[]).map(s=>`[${s.start}-${s.end}s] ${s.shot}\n${s.action}\nThoại: ${s.voiceover||'-'}\nChữ: ${s.text_overlay||'-'}`).join('\n\n'));
+  if(act==='vid2cal')openPost(null,{title:v.title,caption:v.caption||'',platform:pl(v.platform).k,status:'draft'});
+};
+$('a-panel').addEventListener('input',e=>{if(e.target.id==='x-'+sel){proj.ext=proj.ext||{};proj.ext[sel]={...(proj.ext[sel]||{}),input:e.target.value}}});
+function renderAssign(){
+  $('a-assign').innerHTML=AG.map(a=>`<label>${a.n}<select id="as-${a.k}">${PV.map(p=>`<option value="${p.k}"${cfg.assign[a.k]===p.k?' selected':''}>${p.n}${ready(p.k)?'':' (chưa có key)'}</option>`).join('')}</select></label>`).join('');
+}
+$('a-assign').onchange=e=>{const k=e.target.id.replace('as-','');cfg.assign[k]=e.target.value;saveCfg()};
+$('a-council').checked=!!cfg.council;$('a-council').onchange=()=>{cfg.council=$('a-council').checked;saveCfg()};
+renderAssign();aiWarn();
+briefTo(proj.brief||{});renderProjSel();renderTeam();
+
+// ---------- routing ----------
+const VIEWS=['doi-ai','lich','viet','y-tuong','kiem-tra','utm'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'doi-ai';
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+}
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#cal',posts.map(p=>({'Ngày':p.date,'Giờ':p.time,'Kênh':pl(p.platform).n,'Tiêu đề':p.title,'Trạng thái':stn(p.status),'Nội dung':p.caption}))));
+
+route();renderCal();check();utm();
+}
+</script>
+</body>
+</html>
